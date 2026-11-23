@@ -1,7 +1,15 @@
 # Copyright (c) 2026 José Edson Sebastião (PPGIA/UFRPE). MIT License (see LICENSE).
-"""Gera a apresentação Pitch (.pptx) do projeto Chat PISA — RAG Híbrido
-a partir do template oficial do mestrado (preservando 100% da identidade
-visual, fontes, cores, caixas, tabelas e relações OpenXML).
+"""Gera a apresentação final de 5 slides (.pptx) do projeto Chat PISA — RAG Híbrido
+para a disciplina Mineração de Texto 2026.2 (Prof. Dr. Rafael Ferreira Leite de Mello),
+a partir do template oficial do usuário (preservando 100% da identidade visual,
+fontes, cores, caixas, tabelas e relações OpenXML).
+
+Estrutura exigida no Google Classroom (máximo 5 slides):
+  1 - Introdução contextualizando o tema
+  2 - Banco de dados usado
+  3 - Algoritmos desenvolvidos
+  4 - Resultados
+  5 - Conclusões e lições aprendidas
 """
 from __future__ import annotations
 
@@ -16,14 +24,20 @@ TEMPLATE_PPTX = Path(
     "/Users/macbookair/.gemini/antigravity/brain/97823d7d-5499-417c-b389-682e2358a04e/"
     ".user_uploaded/media_1795141199802_5ad80d7a.pptx"
 )
-OUT_PPTX_PROJECT = ROOT / "Apresentacao_Pitch_Chat_PISA_RAG.pptx"
-OUT_PPTX_ROOT = WORKSPACE_ROOT / "Apresentacao_Pitch_Chat_PISA_RAG.pptx"
+
+OUT_TARGETS = [
+    ROOT / "Apresentacao_Pitch_Chat_PISA_RAG.pptx",
+    ROOT / "docs" / "Apresentacao_Pitch_Chat_PISA_RAG.pptx",
+    ROOT / "Chat PISA RAG" / "Apresentacao_Pitch_Chat_PISA_RAG.pptx",
+    ROOT / "Chat PISA RAG" / "docs" / "Apresentacao_Pitch_Chat_PISA_RAG.pptx",
+    WORKSPACE_ROOT / "Apresentacao_Pitch_Chat_PISA_RAG.pptx",
+]
 
 NS = {
     "p": "http://schemas.openxmlformats.org/presentationml/2006/main",
     "a": "http://schemas.openxmlformats.org/drawingml/2006/main",
     "r": "http://schemas.openxmlformats.org/officeDocument/2006/relationships",
-    "rel": "http://schemas.openxmlformats.org/package/relationships",
+    "rel": "http://schemas.openxmlformats.org/package/2006/relationships",
     "ct": "http://schemas.openxmlformats.org/package/2006/content-types",
 }
 
@@ -64,7 +78,11 @@ def set_shape_paragraphs(sp: ET.Element, spec: list[str | list[str]]) -> None:
                         extra_t.text = ""
 
 
-def update_slide_xml(xml_bytes: bytes, shape_map: dict[str, list], table_rows: list[list[str]] | None = None) -> bytes:
+def update_slide_xml(
+    xml_bytes: bytes,
+    shape_map: dict[str, list],
+    table_rows: list[list[str]] | None = None,
+) -> bytes:
     root = ET.fromstring(xml_bytes)
     for sp in root.findall(f".//{P_NS}sp"):
         nv = sp.find(f"{P_NS}nvSpPr/{P_NS}cNvPr")
@@ -108,193 +126,178 @@ def update_notes_xml(xml_bytes: bytes, note_text: str) -> bytes:
     return ET.tostring(root, encoding="utf-8", xml_declaration=True)
 
 
-# Mapeamento dos 7 slides do pitch baseados nos moldes oficiais (1, 2, 4, 11, 12, 5, 14)
+# Mapeamento dos 5 slides objetivos baseados nos moldes oficiais (2, 4, 11, 5, 12)
 PITCH_SLIDES = [
-    {
-        "src_slide": 1,
-        "shapes": {
-            "TextBox 1": ["Página 1    |    Apresentação de Projeto (2ª VA)"],
-            "TextBox 6": ["PISA", "2022"],
-            "Rounded Rectangle 7": ["MINERAÇÃO DE TEXTO · PPGIA/UFRPE"],
-            "TextBox 8": ["Caderno de Consulta", "aos Manuais do PISA", "via RAG Híbrido"],
-            "TextBox 9": ["Recuperação Aumentada por Geração em domínio fechado sobre pensamento criativo e resiliência educacional."],
-            "TextBox 10": [
-                "José Edson Sebastião   ·   Mestrando PPGIA/UFRPE",
-                "Prof. Dr. Rafael Ferreira Leite de Mello   ·   Novembro de 2026",
-            ],
-        },
-        "note": (
-            "Abertura (1 min): Apresentar o Caderno de Consulta aos Manuais do PISA — um sistema RAG híbrido em domínio "
-            "fechado desenvolvido na disciplina de Mineração de Texto em sinergia direta com a dissertação de mestrado "
-            "no PPGIA/UFRPE sobre pensamento criativo e resiliência educacional no PISA 2022."
-        ),
-    },
+    # -------------------------------------------------------------------------
+    # SLIDE 1 — 1. INTRODUÇÃO CONTEXTUALIZANDO O TEMA
+    # -------------------------------------------------------------------------
     {
         "src_slide": 2,
         "shapes": {
-            "TextBox 1": ["Página 2    |    Problema e Motivação"],
-            "TextBox 2": [["Contexto ", "e problema de pesquisa"]],
-            "TextBox 3": ["Como consultar manuais extensos da OCDE em inglês com precisão, rapidez e rastreabilidade de fonte?"],
+            "TextBox 1": ["Página 1    |    1. Introdução"],
+            "TextBox 2": [["1. Introdução: ", "Chat PISA — RAG Híbrido"]],
+            "TextBox 3": [
+                "Como consultar manuais técnicos do PISA (OCDE) em inglês com precisão, em português e sem alucinação?"
+            ],
             "TextBox 6": [
-                "Complexidade documental",
-                "Manuais técnicos do PISA trazem dezenas de páginas em inglês com rubricas e facetas cognitivas.",
-                "Busca manual por palavra-chave falha em consultas conceituais.",
+                "O problema",
+                "Manuais do PISA trazem dezenas de páginas em inglês com conceitos e rubricas.",
+                "A busca comum por palavra-chave falha em dúvidas conceituais.",
             ],
             "TextBox 9": [
                 "Limitação de LLMs abertos",
-                "Modelos genéricos alucinam, misturam edições (2018 vs. 2022) e omitem a página de origem.",
-                "Na pesquisa de mestrado, toda afirmação exige evidência auditável.",
+                "Chatbots genéricos alucinam e misturam edições do PISA (2018 vs. 2022).",
+                "Na pesquisa acadêmica, toda resposta precisa indicar a página exata.",
             ],
             "TextBox 12": [
-                "Solução: RAG fechado",
-                "Aplicação web que responde em português apenas com os documentos indexados, sem busca na web.",
-                "Cita o trecho [Cxx] e abre a passagem original ao lado.",
+                "Solução: Chat PISA RAG",
+                "Sistema web que responde em português usando apenas o manual oficial.",
+                "Cita o trecho [Cxx] e destaca o parágrafo original ao lado.",
             ],
             "TextBox 14": [
-                "ELO COM A DISSERTAÇÃO DE MESTRADO",
-                "Apoia o referencial teórico de pensamento criativo e prepara a integração dos dados de resiliência no Brasil (11,9%).",
+                "MINERAÇÃO DE TEXTO 2026.2 · PPGIA/UFRPE — JOSÉ EDSON SEBASTIÃO (PROF. DR. RAFAEL FERREIRA LEITE DE MELLO)",
+                "Projeto integrado à dissertação de mestrado sobre pensamento criativo e resiliência educacional no PISA 2022.",
             ],
         },
         "note": (
-            "Slide 2 (1,5 min): Explicar por que um ChatGPT genérico não resolve o problema da pesquisa: precisamos de "
-            "fidelidade ao documento da OCDE, ausência de alucinações, resposta em português e citação exata da página."
+            "Slide 1 (Introdução): Contextualizar o problema de consultar manuais técnicos do PISA em inglês "
+            "sem sofrer com alucinações de LLMs abertos, apresentando o Chat PISA RAG."
         ),
     },
+    # -------------------------------------------------------------------------
+    # SLIDE 2 — 2. BANCO DE DADOS USADO
+    # -------------------------------------------------------------------------
     {
         "src_slide": 4,
         "shapes": {
-            "TextBox 1": ["Página 3    |    Corpus e Indexação"],
-            "TextBox 2": [["Corpus ", "e indexação bilíngue"]],
-            "TextBox 3": ["PISA 2021 Creative Thinking Framework (OCDE) segmentado, vetorizado e traduzido."],
+            "TextBox 1": ["Página 2    |    2. Banco de Dados"],
+            "TextBox 2": [["2. Banco de dados ", "e indexação bilíngue"]],
+            "TextBox 3": [
+                "Documento oficial PISA 2021 Creative Thinking Framework (OCDE) processado, segmentado e traduzido."
+            ],
             "TextBox 6": ["56"],
-            "TextBox 7": ["páginas oficiais"],
+            "TextBox 7": ["páginas oficiais (PDF)"],
             "TextBox 10": ["224"],
-            "TextBox 11": ["passagens (chunks)"],
+            "TextBox 11": ["trechos (chunks)"],
             "TextBox 14": ["1.000"],
-            "TextBox 15": ["caracteres por janela"],
+            "TextBox 15": ["caracteres por trecho"],
             "TextBox 18": ["150"],
             "TextBox 19": ["caracteres de overlap"],
             "TextBox 22": ["768"],
-            "TextBox 23": ["dimensões (L2)"],
-            "TextBox 26": ["< 0,5s"],
-            "TextBox 27": ["resposta em português"],
-            "TextBox 29": ["Engenharia de dados"],
-            "TextBox 31": ["Extração por página via PyMuPDF e manifesto SHA-256"],
-            "TextBox 33": ["Chunking consciente de parágrafo (1000 chars / 150 overlap)"],
-            "TextBox 35": ["Embeddings gemini-embedding-001 truncados em 768d (L2)"],
-            "TextBox 37": ["Síntese explicativa em português (c.pt) nas 224 passagens"],
-            "TextBox 39": ["GitHub Actions para atualização automática semanal de PDFs"],
+            "TextBox 23": ["dimensões do vetor"],
+            "TextBox 26": ["PT + EN"],
+            "TextBox 27": ["base bilíngue indexada"],
+            "TextBox 29": ["Preparação da base"],
+            "TextBox 31": ["Extração do texto por página via PyMuPDF (Python / Colab)"],
+            "TextBox 33": ["Divisão em trechos de 1.000 caracteres respeitando parágrafos"],
+            "TextBox 35": ["Vetorização com gemini-embedding-001 normalizado (768d, L2)"],
+            "TextBox 37": ["Síntese em português (c.pt) adicionada aos 224 trechos"],
+            "TextBox 39": ["Índice JSON estático (1,75 MB) + atualização via GitHub Actions"],
             "Rounded Rectangle 40": ["Rastreabilidade por página"],
             "Rounded Rectangle 41": ["Busca cross-lingue PT → EN"],
-            "Rounded Rectangle 42": ["Hospedagem 100% estática"],
-            "Rounded Rectangle 43": ["Licença MIT + Direitos OCDE"],
+            "Rounded Rectangle 42": ["Controle de versão SHA-256"],
+            "Rounded Rectangle 43": ["Domínio 100% fechado"],
         },
         "note": (
-            "Slide 3 (2 min): Detalhar o preparo do corpus: 56 páginas convertidas em 224 chunks com overlap de 150 caracteres. "
-            "Destacar o enriquecimento bilíngue (c.pt em todas as 224 passagens) e o workflow CI/CD no GitHub Actions com SHA-256."
+            "Slide 2 (Banco de dados): Apresentar o corpus oficial da OCDE (56 páginas, 224 chunks de 1.000 caracteres "
+            "com overlap de 150, embeddings de 768 dimensões e enriquecimento bilíngue PT+EN)."
         ),
     },
+    # -------------------------------------------------------------------------
+    # SLIDE 3 — 3. ALGORITMOS DESENVOLVIDOS
+    # -------------------------------------------------------------------------
     {
         "src_slide": 11,
         "shapes": {
-            "TextBox 1": ["Página 4    |    Arquitetura RAG"],
-            "TextBox 2": [["Pipeline RAG ", "híbrido (Dense + BM25)"]],
-            "TextBox 3": ["Combinação de recuperação semântica e lexical via Reciprocal Rank Fusion (RRF) com geração ancorada."],
-            "TextBox 5": ["Consulta e contexto", "Histórico multi-turno e vocabulário indexado em PT e EN."],
-            "TextBox 7": ["Recuperação híbrida", "Cosseno em embeddings (768d) + BM25 esparso (k1=1,2; b=0,75)."],
-            "TextBox 9": ["Fusão RRF (k = 60)", "Combina top-30 de cada método (Cormack et al., 2009) em top-6."],
-            "TextBox 11": ["Geração e citação", "Resposta em português com notas [Cxx] e abstenção controlada."],
+            "TextBox 1": ["Página 3    |    3. Algoritmos Desenvolvidos"],
+            "TextBox 2": [["3. Algoritmos ", "desenvolvidos (RAG Híbrido)"]],
+            "TextBox 3": [
+                "Pipeline prototipado no Google Colab e implementado na aplicação web combinando busca lexical e semântica."
+            ],
+            "TextBox 5": ["Busca Esparsa (BM25)", "Okapi BM25 (k1=1,2; b=0,75) para siglas e termos exatos."],
+            "TextBox 7": ["Busca Densa (Vetorial)", "Similaridade de cosseno em embeddings de 768 dimensões."],
+            "TextBox 9": ["Fusão Híbrida (RRF)", "Reciprocal Rank Fusion (k=60) unindo top-30 denso e esparso."],
+            "TextBox 11": ["Geração com Citação", "Resposta em português ancorada nos top-6 trechos [Cxx]."],
             "TextBox 13": [
-                "Complementaridade Denso vs. Esparso",
-                "Enquanto embeddings alinham perguntas em português ao texto em inglês, o BM25 garante precisão exata para siglas, códigos de variáveis (ESCS, ICTRES) e termos técnicos.",
+                "Por que usar busca híbrida (Dense + BM25)?",
+                "Os embeddings conectam perguntas em português ao texto original em inglês, enquanto o BM25 garante precisão exata para siglas, códigos de variáveis (ESCS, ICTRES) e termos técnicos.",
             ],
             "TextBox 15": [
-                "Busca responsável: atualidade e privacidade",
-                "O corpus usa o Third Draft (abril/2019); o sistema declara essa versão nas respostas, exibe o original e adota operação Zero-Key no GitHub Pages.",
+                "Interface Editorial e Modo Zero-Key",
+                "Leitor do documento à esquerda e chat à direita: clicar em qualquer citação [C96] rola até a página original e destaca o trecho usado, sem exigir chave de API do visitante.",
             ],
-            "Rounded Rectangle 16": ["Site no ar: https://joseedsonamorim.github.io/Chat-PISA-RAG/"],
+            "Rounded Rectangle 16": ["App online: https://joseedsonamorim.github.io/Chat-PISA-RAG/"],
         },
         "note": (
-            "Slide 4 (2 min): Explicar a arquitetura RAG híbrida (Dense + BM25 + RRF k=60) e mostrar como superamos as falhas "
-            "da 1ª VA e tratamos busca responsável (freshness do Third Draft 2019 e privacidade)."
+            "Slide 3 (Algoritmos): Explicar os 4 módulos desenvolvidos: BM25 esparso, Embeddings densos 768d, "
+            "fusão Reciprocal Rank Fusion (RRF k=60) e geração ancorada com citações clicáveis [Cxx]."
         ),
     },
-    {
-        "src_slide": 12,
-        "shapes": {
-            "TextBox 1": ["Página 5    |    Demonstração e UX"],
-            "TextBox 2": [["Caderno de consulta ", "e leitor documental"]],
-            "TextBox 3": ["Design editorial suíço (Swiss Grid) em duas colunas: leitor à esquerda e chat em destaque à direita."],
-            "TextBox 4": ["Consultas validadas na demonstração"],
-            "TextBox 6": ["Como o PISA define pensamento criativo e suas facetas?"],
-            "TextBox 8": ["Quais são os quatro domínios aplicados no teste?"],
-            "TextBox 10": ["Como são pontuadas respostas de expressão visual?"],
-            "TextBox 12": [
-                "VERIFICAÇÃO IMEDIATA",
-                "Clicar em qualquer nota [C96] rola o leitor lateral até a página exata e destaca a passagem.",
-            ],
-            "TextBox 14": [
-                "Leitura editorial limpa",
-                "Combina Rubik com Newsreader, remove quebras artificiais do PDF e mostra síntese em PT junto ao original.",
-            ],
-            "TextBox 16": [
-                "Operação Zero-Key e LGPD",
-                "Visitantes consultam sem digitar API Key (base pré-computada + BM25 bilíngue) ou via proxy local.",
-                "Na fase de resiliência, apenas dados agregados (LGPD).",
-            ],
-        },
-        "note": (
-            "Slide 5 (3 min — Live Demo): Abrir https://joseedsonamorim.github.io/Chat-PISA-RAG/ no navegador, fazer 2 perguntas "
-            "e clicar em uma citação [Cxx] para demonstrar o destaque automático no leitor editorial da coluna esquerda."
-        ),
-    },
+    # -------------------------------------------------------------------------
+    # SLIDE 4 — 4. RESULTADOS
+    # -------------------------------------------------------------------------
     {
         "src_slide": 5,
         "shapes": {
-            "TextBox 1": ["Página 6    |    Avaliação Experimental"],
-            "TextBox 2": [["Avaliação separada ", "da recuperação"]],
-            "TextBox 3": ["Benchmark auditável (scripts/evaluate_rag.py) com perguntas em português sobre o manual em inglês (k = 6)."],
+            "TextBox 1": ["Página 4    |    4. Resultados"],
+            "TextBox 2": [["4. Resultados ", "experimentais (k = 6)"]],
+            "TextBox 3": [
+                "Avaliação separada da recuperação com consultas em português sobre o manual em inglês (evaluate_rag.py)."
+            ],
             "TextBox 6": [
                 [
-                    "Conclusão: ",
-                    "Dense e Hybrid RRF atingem 100% de revocação (HitRate@6 = 1,000), eliminando as lacunas lexicais do BM25 puro em consultas cross-lingues.",
+                    "Resultado principal: ",
+                    "A busca densa e o RAG Híbrido (RRF) atingiram 100% de revocação (HitRate@6 = 1,000), superando a barreira de idioma do BM25 puro.",
                 ]
             ],
         },
         "table": [
-            ["Métrica / Comportamento", "BM25 (Esparso)", "Dense / Hybrid RRF"],
-            ["HitRate@6 (revocação no top-6)", "0,667", "1,000 (Dense e RRF)"],
+            ["Métrica / Critério Avaliado", "BM25 (Esparso)", "Dense / Hybrid RRF"],
+            ["HitRate@6 (revocação no top-6)", "0,667", "1,000 (100% de acerto)"],
             ["Precision@6 (densidade útil)", "0,194", "0,639 (Dense) / 0,528 (RRF)"],
-            ["MRR@6 (Mean Reciprocal Rank)", "0,389", "0,917 (Dense) / 0,833 (RRF)"],
-            ["Busca cross-lingue (PT → EN)", "Limitada a cognatos", "Alinhamento semântico alto"],
-            ["Siglas e códigos exatos (ESCS)", "Forte (match literal)", "Preservada via fusão RRF"],
-            ["Consulta fora do escopo", "Score zero / abstenção", "Abstenção sem alucinação"],
-            ["Latência na aplicação web", "< 0,5s (BM25 local)", "< 0,5s (cache) / ~1,5s (SSE)"],
+            ["MRR@6 (posição do 1º acerto)", "0,389", "0,917 (Dense) / 0,833 (RRF)"],
+            ["Pergunta em PT → Manual em EN", "Falhou em 2 de 6 consultas", "Alinhamento semântico total"],
+            ["Busca por siglas e termos exatos", "Forte (match literal)", "Preservada pela fusão RRF"],
+            ["Perguntas fora do manual", "Score zero / abstenção", "Recusa segura (0 alucinação)"],
+            ["Tempo de resposta na interface", "< 0,5 s (no navegador)", "< 0,5 s (local) / ~1,5 s (LLM)"],
         ],
         "note": (
-            "Slide 6 (2 min): Apresentar os resultados medidos em docs/evaluation_benchmark.csv. Destacar que no BM25 puro Q2 e Q6 "
-            "tiveram HitRate 0,000 pela barreira de idioma, enquanto Dense e Hybrid RRF alcançaram HitRate@6 = 1,000 (MRR 0,917 e 0,833)."
+            "Slide 4 (Resultados): Mostrar a comparação objetiva entre BM25 puro (HitRate@6 = 0,667) e "
+            "Dense / Hybrid RRF (HitRate@6 = 1,000; MRR@6 = 0,917 / 0,833)."
         ),
     },
+    # -------------------------------------------------------------------------
+    # SLIDE 5 — 5. CONCLUSÕES E LIÇÕES APRENDIDAS
+    # -------------------------------------------------------------------------
     {
-        "src_slide": 14,
+        "src_slide": 12,
         "shapes": {
-            "TextBox 1": ["Página 7    |    Entrega e Próximos Passos"],
-            "TextBox 5": [["Entregáveis ", "e integração no mestrado"]],
-            "TextBox 9": ["30/11", "Deadline 2ª VA"],
-            "TextBox 12": ["04/12", "Entrega 3ª VA"],
-            "TextBox 15": ["v1.0.0", "GitHub Pages"],
-            "TextBox 16": ["ENTREGAS CONCLUÍDAS E PRÓXIMOS PASSOS (3ª VA)"],
-            "TextBox 18": ["Aplicação publicada no GitHub Pages (joseedsonamorim.github.io/Chat-PISA-RAG) com UX Zero-Key."],
-            "TextBox 20": ["Repositório documentado com código modular, benchmark (evaluate_rag.py), licença MIT e CITATION.cff."],
-            "TextBox 22": ["Workflow CI/CD (GitHub Actions) para sincronização semanal automática de novos PDFs da OCDE/INEP."],
-            "TextBox 24": ["Integrar resultados da pesquisa de resiliência criativa (prevalência 11,9%; ROC-AUC 0,761 da logística)."],
-            "TextBox 26": ["Textualizar tabelas regionais e preditores (GRADE, ICTEFFIC, CURIOAGR, ASSERAGR) em trechos RAG."],
-            "TextBox 28": ["Expandir benchmark com perguntas numéricas agregadas por região para a entrega da 3ª VA em 04/12."],
+            "TextBox 1": ["Página 5    |    5. Conclusões e Lições Aprendidas"],
+            "TextBox 2": [["5. Conclusões ", "e lições aprendidas"]],
+            "TextBox 3": [
+                "Síntese das entregas concluídas no projeto e aprendizados práticos na disciplina de Mineração de Texto."
+            ],
+            "TextBox 4": ["Principais conclusões"],
+            "TextBox 6": ["1. RAG Híbrido (RRF) garantiu 100% de revocação (HitRate@6 = 1,000) em consultas PT → EN."],
+            "TextBox 8": ["2. Citações clicáveis [Cxx] com destaque na página original eliminaram alucinações."],
+            "TextBox 10": ["3. Arquitetura web estática no GitHub Pages permitiu acesso público rápido (< 0,5 s)."],
+            "TextBox 12": [
+                "CÓDIGO E APLICAÇÃO NO AR",
+                "GitHub: github.com/joseedsonamorim/Chat-PISA-RAG  |  Web: joseedsonamorim.github.io/Chat-PISA-RAG",
+            ],
+            "TextBox 14": [
+                "Lição 1: A qualidade da busca define o RAG",
+                "Nos testes iniciais no Colab, os erros vinham da busca entre idiomas (PT → EN), não do gerador. Combinar embeddings, sínteses em português e fusão RRF resolveu a limitação.",
+            ],
+            "TextBox 16": [
+                "Lição 2: Busca responsável e simplicidade",
+                "Declarar a versão do documento (Third Draft 2019), abster-se quando a resposta não está no manual e operar em modo Zero-Key tornam a ferramenta confiável para a pesquisa acadêmica.",
+                "Próximo passo: integrar tabelas agregadas de resiliência criativa do PISA 2022.",
+            ],
         },
         "note": (
-            "Fechamento (1 min): Recapitular que a 2ª VA está pronta e publicada antes do deadline de 30/11, e apresentar o "
-            "roadmap até 04/12 (3ª VA): integrar as tabelas agregadas de resiliência criativa no Brasil ao mesmo motor RAG."
+            "Slide 5 (Conclusões e lições aprendidas): Fechar destacando as 3 conclusões principais e as 2 grandes "
+            "lições aprendidas (qualidade da recuperação cross-lingue e busca responsável sem expor chaves de API)."
         ),
     },
 ]
@@ -309,7 +312,6 @@ def build() -> None:
         entries = {name: zin.read(name) for name in zin.namelist()}
 
     new_entries: dict[str, bytes] = {}
-    # Copia base estrutural (temas, masters, layouts, props) excluindo slides/notes/charts antigos
     for name, data in entries.items():
         if name.startswith(
             (
@@ -322,7 +324,6 @@ def build() -> None:
             continue
         new_entries[name] = data
 
-    # Gera os 7 slides + notesSlides atualizados
     slide_rids = []
     for idx, cfg in enumerate(PITCH_SLIDES, start=1):
         src = cfg["src_slide"]
@@ -333,7 +334,7 @@ def build() -> None:
         )
         new_entries[f"ppt/slides/slide{idx}.xml"] = s_xml
 
-        # Relacionamento do slide -> layout original + notesSlide{idx}.xml
+        ET.register_namespace("", NS["rel"])
         s_rels = ET.fromstring(entries[f"ppt/slides/_rels/slide{src}.xml.rels"])
         for rel in s_rels.findall(f"{{{NS['rel']}}}Relationship"):
             if rel.attrib.get("Target", "").startswith("../notesSlides/"):
@@ -342,7 +343,6 @@ def build() -> None:
             s_rels, encoding="utf-8", xml_declaration=True
         )
 
-        # Notes slide + rels
         n_xml = update_notes_xml(entries[f"ppt/notesSlides/notesSlide{src}.xml"], cfg["note"])
         new_entries[f"ppt/notesSlides/notesSlide{idx}.xml"] = n_xml
 
@@ -355,7 +355,7 @@ def build() -> None:
         )
         slide_rids.append((idx, f"rId{10 + idx}", str(255 + idx)))
 
-    # Atualiza ppt/presentation.xml.rels mantendo rIds estruturais não-slide
+    ET.register_namespace("", NS["rel"])
     pres_rels = ET.fromstring(entries["ppt/_rels/presentation.xml.rels"])
     for rel in list(pres_rels):
         if rel.attrib.get("Type", "").endswith("/slide"):
@@ -370,12 +370,10 @@ def build() -> None:
                 "Target": f"slides/slide{idx}.xml",
             },
         )
-    ET.register_namespace("", NS["rel"])
     new_entries["ppt/_rels/presentation.xml.rels"] = ET.tostring(
         pres_rels, encoding="utf-8", xml_declaration=True
     )
 
-    # Atualiza ppt/presentation.xml <p:sldIdLst>
     pres_xml = ET.fromstring(entries["ppt/presentation.xml"])
     sld_lst = pres_xml.find(f"{P_NS}sldIdLst")
     for child in list(sld_lst):
@@ -386,7 +384,6 @@ def build() -> None:
         pres_xml, encoding="utf-8", xml_declaration=True
     )
 
-    # Atualiza [Content_Types].xml removendo overrides antigos e adicionando os 7 novos
     ET.register_namespace("", NS["ct"])
     ct_root = ET.fromstring(entries["[Content_Types].xml"])
     for el in list(ct_root):
@@ -414,12 +411,21 @@ def build() -> None:
         ct_root, encoding="utf-8", xml_declaration=True
     )
 
-    with zipfile.ZipFile(OUT_PPTX_PROJECT, "w", zipfile.ZIP_DEFLATED) as zout:
+    first_out = OUT_TARGETS[0]
+    with zipfile.ZipFile(first_out, "w", zipfile.ZIP_DEFLATED) as zout:
         for name, data in new_entries.items():
             zout.writestr(name, data)
 
-    shutil.copy2(OUT_PPTX_PROJECT, OUT_PPTX_ROOT)
-    print(f"Generated {OUT_PPTX_PROJECT} ({OUT_PPTX_PROJECT.stat().st_size} bytes) with {n_slides} slides.")
+    for target in OUT_TARGETS[1:]:
+        if target.parent.exists():
+            shutil.copy2(first_out, target)
+
+    # Sync script into nested tracked repo as well
+    nested_script = ROOT / "Chat PISA RAG" / "scripts" / "build_pitch_pptx.py"
+    if nested_script.parent.exists():
+        shutil.copy2(Path(__file__), nested_script)
+
+    print(f"Generated {first_out} ({first_out.stat().st_size} bytes) with {n_slides} slides.")
 
 
 if __name__ == "__main__":
