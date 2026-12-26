@@ -1,14 +1,16 @@
 # Copyright (c) 2026 José Edson Sebastião (PPGIA/UFRPE). MIT License (see LICENSE).
-name: Sync PISA Documentation & Rebuild RAG Index
+name: Sync PISA Documentation & Rebuild Index
 
 on:
   schedule:
-    # Executa toda segunda-feira às 06:00 UTC para verificar novas publicações do PISA
     - cron: "0 6 * * 1"
   workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - "scripts/pisa_catalog.py"
+      - "scripts/build_historical_data.py"
+      - "scripts/build_index.py"
       - "data/**.pdf"
 
 permissions:
@@ -27,27 +29,20 @@ jobs:
           python-version: "3.12"
 
       - name: Install dependencies
-        run: pip install google-genai pymupdf numpy
+        run: pip install pymupdf numpy fastembed
 
-      - name: Check for new or updated PISA PDFs
-        run: python scripts/sync_pisa_docs.py
+      - name: Sync official INEP PDFs (gitignored raw_pdfs)
+        run: PYTHONPATH=scripts python scripts/sync_pisa_docs.py
 
-      - name: Rebuild vector index if PDFs changed
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+      - name: Rebuild historical series and compact multilingual index
+        run: PYTHONPATH=scripts python scripts/build_index.py --provider local
+
+      - name: Commit updated public index
         run: |
-          if [ -n "$(git status --porcelain data/)" ] || [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            PYTHONPATH=scripts python scripts/build_index.py
-          else
-            echo "Nenhuma alteração nos PDFs em data/."
-          fi
-
-      - name: Commit updated index and documents
-        run: |
-          if [ -n "$(git status --porcelain data/ docs/index.json)" ]; then
+          if [ -n "$(git status --porcelain docs/data/)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add data/ docs/index.json
-            git commit -m "chore(rag): auto-sync PISA documents and rebuild vector index"
+            git add docs/data/
+            git commit -m "chore(chat-pisa-rag): sync official PISA corpus and rebuild compact index"
             git push
           fi

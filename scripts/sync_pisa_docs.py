@@ -1,9 +1,8 @@
 # Copyright (c) 2026 José Edson Sebastião (PPGIA/UFRPE). MIT License (see LICENSE).
-"""Sincronizador automático de documentação oficial do PISA (OCDE / INEP).
+"""Sincronizador de PDFs oficiais do PISA (INEP/MEC) usando o catálogo único.
 
-Verifica o catálogo de documentos oficiais do PISA configurados em CATALOG,
-baixa novos PDFs ou versões alteradas (comparando SHA-256) para `data/` e
-sinaliza se o índice vetorial (`docs/index.json`) precisa ser reconstruído.
+Baixa apenas arquivos com `download_url` verificada para `data/raw_pdfs/`
+(pasta ignorada pelo Git) e registra SHA-256 em `data/raw_manifest.json`.
 """
 from __future__ import annotations
 
@@ -12,18 +11,9 @@ import json
 import urllib.request
 from pathlib import Path
 
-ROOT = Path(__file__).resolve().parent.parent
-DATA_DIR = ROOT / "data"
-MANIFEST_PATH = DATA_DIR / "catalog_manifest.json"
+from pisa_catalog import RAW_PDF_DIR, REPO_ROOT, get_catalog
 
-# Catálogo extensível de documentos públicos oficiais (OCDE / INEP)
-CATALOG = [
-    {
-        "filename": "PISA_2022_Nota_Brasil_INEP.pdf",
-        "title": "Nota sobre o Brasil no PISA 2022 (INEP/MEC)",
-        "url": "https://download.inep.gov.br/acoes_internacionais/pisa/resultados/2022/nota_sobre_o_brasil_no_pisa_2022.pdf",
-    },
-]
+MANIFEST_PATH = REPO_ROOT / "data" / "raw_manifest.json"
 
 
 def sha256_bytes(b: bytes) -> str:
@@ -31,33 +21,37 @@ def sha256_bytes(b: bytes) -> str:
 
 
 def sync() -> bool:
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    RAW_PDF_DIR.mkdir(parents=True, exist_ok=True)
     manifest: dict[str, str] = {}
     if MANIFEST_PATH.exists():
-        manifest = json.loads(MANIFEST_PATH.read_text())
+        manifest = json.loads(MANIFEST_PATH.read_text(encoding="utf-8"))
 
     changed = False
-    for entry in CATALOG:
-        dest = DATA_DIR / entry["filename"]
+    for spec in get_catalog():
+        if not spec.download_url:
+            continue
+        dest = spec.local_path
         try:
-            req = urllib.request.Request(entry["url"], headers={"User-Agent": "ChatPISA-AcademicSync/1.0"})
-            with urllib.request.urlopen(req, timeout=30) as resp:
+            req = urllib.request.Request(
+                spec.download_url, headers={"User-Agent": "ChatPISARAG-AcademicSync/2.0"}
+            )
+            with urllib.request.urlopen(req, timeout=45) as resp:
                 data = resp.read()
             if not data.startswith(b"%PDF"):
-                print(f"[skip] {entry['filename']}: resposta não é um PDF válido.")
+                print(f"[skip] {spec.doc_id}: resposta não é um PDF válido.")
                 continue
             digest = sha256_bytes(data)
-            if not dest.exists() or manifest.get(entry["filename"]) != digest:
+            if not dest.exists() or manifest.get(spec.doc_id) != digest:
                 dest.write_bytes(data)
-                manifest[entry["filename"]] = digest
+                manifest[spec.doc_id] = digest
                 changed = True
-                print(f"[updated] {entry['filename']} ({len(data) // 1024} KB, sha256={digest[:12]})")
+                print(f"[updated] {spec.doc_id} ({len(data)//1024} KB, sha256={digest[:12]})")
             else:
-                print(f"[up-to-date] {entry['filename']}")
+                print(f"[up-to-date] {spec.doc_id}")
         except Exception as exc:
-            print(f"[warn] falha ao verificar {entry['filename']}: {exc}")
+            print(f"[warn] falha ao verificar {spec.doc_id}: {exc}")
 
-    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n")
+    MANIFEST_PATH.write_text(json.dumps(manifest, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return changed
 
 

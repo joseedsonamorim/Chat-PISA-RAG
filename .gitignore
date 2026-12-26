@@ -3,4 +3,7 @@ __pycache__/
 .env
 *.env
 .DS_Store
+data/raw_pdfs/
+data/raw_manifest.json
+evaluation/*.npz
 Chat PISA RAG/

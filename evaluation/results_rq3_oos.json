@@ -1,0 +1,13 @@
+{
+  "n_in_total": 48,
+  "n_oos_total": 12,
+  "in_mean_cos": 0.7383,
+  "oos_mean_cos": 0.5246,
+  "roc_auc_full": 0.9392,
+  "roc_auc_test_heldout": 0.8958,
+  "mann_whitney_p": 2e-06,
+  "tau_calibrated_on_cal_split": 0.645,
+  "cal_youden_j": 0.9167,
+  "test_in_scope_pass_rate": 0.9583,
+  "test_oos_block_rate": 0.6667
+}

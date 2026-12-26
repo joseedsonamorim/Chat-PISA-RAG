@@ -1,0 +1,9 @@
+format,format_clean,raw_kb,gzip_kb,hit_mean,mrr_mean,ndcg_mean
+"384d Float32
+JSON",384d Float32 JSON,4680.3,1182.6,0.8125,0.5969,0.3682
+"384d Float32
+Binário",384d Float32 Binário,2230.5,2066.8,0.8125,0.5969,0.3682
+"384d Int8 Bin.
+(Produção)",384d Int8 Bin. (Produção),557.6,362.2,0.8125,0.5927,0.3678
+"128d Int8 Bin.
+(Truncado)",128d Int8 Bin. (Truncado),185.9,132.8,0.8333,0.5986,0.3677

@@ -1,118 +1,315 @@
 <!DOCTYPE html>
 <!--
-  Chat PISA — Copyright (c) 2026 José Edson Sebastião, PPGIA/UFRPE. MIT License (see LICENSE).
+  Chat PISA-RAG · Caderno de Consulta aos Manuais Oficiais (2000–2025)
+  Copyright (c) 2026 José Edson Sebastião, PPGIA/UFRPE. MIT License (see LICENSE).
 -->
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>PISA 2022 · Consulta aos Manuais</title>
-<meta name="description" content="Ambiente de leitura e consulta aos documentos oficiais do PISA (OCDE). PPGIA/UFRPE.">
+<title>Chat PISA-RAG · Caderno de Consulta aos Manuais Oficiais (2000–2025)</title>
+<meta name="description" content="Caderno de consulta e chatbot RAG com referências diretas aos manuais, séries históricas e relatórios oficiais do PISA (OCDE e INEP) de 2000 a 2025. PPGIA/UFRPE.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23162447'/%3E%3Ctext x='16' y='21' text-anchor='middle' font-family='sans-serif' font-size='13' font-weight='700' fill='%23FFFFFF'%3EP%3C/text%3E%3Ccircle cx='24' cy='9' r='3' fill='%23C97A10'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Rubik:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
 <header class="topbar">
   <div class="topbar-left">
-    <div class="mark" aria-label="PISA 2022">
-      <span class="mark-pisa">PISA</span><span class="mark-year">2022</span>
-    </div>
-    <span class="divider" aria-hidden="true"></span>
-    <span class="app-title">Caderno de Consulta · Pensamento Criativo</span>
+    <a href="#" class="brand" id="brand-home" aria-label="Chat PISA-RAG">
+      <span class="mark-pisa">PISA</span>
+      <span class="mark-range">2000–2025</span>
+    </a>
+    <span class="topbar-sub">Chat PISA-RAG · Caderno de Consulta aos Manuais</span>
   </div>
 
-  <nav class="topbar-nav" aria-label="Controles da aplicação">
-    <button id="toggle-manual" class="nav-link active" type="button">Texto do manual</button>
-    <button id="open-about" class="nav-link" type="button">Sobre a pesquisa</button>
-    <button id="reset" class="nav-link" type="button">Nova consulta</button>
+  <nav class="tabs" role="tablist" aria-label="Seções da plataforma">
+    <button class="tab active" role="tab" aria-selected="true" data-tab="chat" id="tab-btn-chat" type="button">Consulta RAG</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="series" id="tab-btn-series" type="button">Ciclos e Séries (2000–2025)</button>
+    <button class="tab" role="tab" aria-selected="false" data-tab="library" id="tab-btn-library" type="button">Acervo Oficial (PDFs)</button>
   </nav>
+
+  <div class="topbar-actions">
+    <button id="open-ai-settings" class="status-pill" type="button" title="Configurar síntese com IA Gemini">
+      <span class="status-dot" id="status-dot"></span>
+      <span id="status-label">Modo Documental</span>
+    </button>
+    <button id="open-about" class="ghost-btn" type="button">Sobre</button>
+  </div>
 </header>
 
-<div class="workspace" id="workspace">
-  <!-- Coluna Esquerda (menor): Leitor editorial do documento -->
-  <aside class="manual-pane" id="manual-pane" aria-label="Texto original do manual">
-    <div class="manual-bar">
-      <div class="manual-doc-line">
-        <select id="doc-select" aria-label="Documento"></select>
-        <span class="doc-meta" id="manual-meta"></span>
+<!-- ==================== ABA 1: CHAT RAG ==================== -->
+<section class="view active" id="view-chat" role="tabpanel" aria-labelledby="tab-btn-chat">
+  <div class="chat-workspace" id="chat-workspace">
+    <!-- Painel esquerdo: Inspetor do PDF / Fonte -->
+    <aside class="inspector-pane" id="inspector-pane" aria-label="Leitor e referência documental">
+      <div class="inspector-head">
+        <div class="inspector-title-row">
+          <select id="inspector-doc-select" aria-label="Selecionar documento"></select>
+          <span class="meta-badge" id="inspector-meta"></span>
+        </div>
+        <div class="inspector-controls">
+          <input id="inspector-filter" type="search" placeholder="Filtrar trecho, página (ex.: 15) ou código..." aria-label="Filtrar passagens">
+        </div>
+        <div class="inspector-active-bar hidden" id="inspector-active-bar">
+          <div class="active-cite-info">
+            <strong id="active-cite-title"></strong>
+            <span id="active-cite-sub"></span>
+          </div>
+          <div class="active-cite-actions">
+            <a id="active-pdf-link" class="btn-primary-xs" href="#" target="_blank" rel="noopener">Abrir PDF ↗</a>
+            <button id="copy-abnt-btn" class="btn-xs" type="button">Copiar ABNT</button>
+          </div>
+        </div>
       </div>
-      <div class="manual-search-wrap">
-        <input id="manual-filter" type="search" placeholder="Localizar palavra, página (p. 25) ou ref. (C107)…">
+      <div class="inspector-reader" id="inspector-reader">
+        <div class="reader-empty">Carregando acervo oficial do PISA...</div>
       </div>
+    </aside>
+
+    <!-- Painel direito: Conversa RAG -->
+    <main class="chat-pane" id="chat-pane">
+      <div class="filter-strip">
+        <label class="filter-group">
+          <span>Ciclo</span>
+          <select id="filter-cycle" aria-label="Filtrar por ciclo do PISA">
+            <option value="">Todos (2000–2025)</option>
+            <option value="2025">2025</option>
+            <option value="2022">2022</option>
+            <option value="2018">2018</option>
+            <option value="2015">2015</option>
+            <option value="2012">2012</option>
+            <option value="2009">2009</option>
+            <option value="2006">2006</option>
+            <option value="2003">2003</option>
+            <option value="2000">2000</option>
+          </select>
+        </label>
+        <label class="filter-group">
+          <span>Fonte</span>
+          <select id="filter-type" aria-label="Filtrar por tipo de documento">
+            <option value="">Todas as fontes</option>
+            <option value="Séries e Guia Metodológico">Séries e Guia Metodológico</option>
+            <option value="Framework">Frameworks (OCDE)</option>
+            <option value="Relatório Nacional">Relatórios Brasil (INEP)</option>
+            <option value="Nota Nacional">Notas Brasil (INEP)</option>
+            <option value="Relatório Técnico">Relatório Técnico</option>
+            <option value="Padrões Técnicos">Padrões Técnicos</option>
+            <option value="Guia Oficial">Guias Oficiais</option>
+            <option value="Rascunho Histórico">Rascunho 2019</option>
+          </select>
+        </label>
+        <div class="filter-strip-right">
+          <button id="toggle-inspector" class="ghost-btn active" type="button">Painel do PDF</button>
+          <button id="reset-chat" class="ghost-btn" type="button">Nova consulta</button>
+        </div>
+      </div>
+
+      <div class="chat-scroll" id="chat-scroll">
+        <div class="hero" id="chat-hero">
+          <p class="eyebrow">PPGIA · UFRPE · Acervo Verificável</p>
+          <h1>Consulte todos os ciclos e manuais do PISA em um só lugar</h1>
+          <p class="hero-desc">Faça perguntas em português sobre resultados históricos (2000 a 2025), regras técnicas, variáveis e relatórios oficiais da OCDE e do INEP. Cada resposta indica a fonte e a página para conferência direta no PDF.</p>
+          <div class="hero-stats" id="hero-stats"></div>
+          <div class="starters" id="starters"></div>
+        </div>
+        <div class="chat-log" id="chat-log" aria-live="polite"></div>
+      </div>
+
+      <div class="composer-shell">
+        <form id="chat-form" class="composer">
+          <textarea id="chat-input" rows="1" placeholder="Ex.: Como evoluiu o Brasil em Matemática de 2003 a 2025? ou Como usar pesos BRR?" aria-label="Digite sua pergunta sobre o PISA"></textarea>
+          <button id="chat-send" class="send-btn" type="submit">Perguntar</button>
+        </form>
+        <div class="composer-foot">
+          <span id="engine-info">Carregando índice...</span>
+          <span class="hint">Clique em qualquer citação azul para ler o trecho e abrir o PDF na página exata.</span>
+        </div>
+      </div>
+    </main>
+  </div>
+</section>
+
+<!-- ==================== ABA 2: CICLOS E SÉRIES (2000–2025) ==================== -->
+<section class="view" id="view-series" role="tabpanel" aria-labelledby="tab-btn-series">
+  <div class="page-container">
+    <div class="page-header">
+      <p class="eyebrow">Séries Históricas e Guia Técnico</p>
+      <h2>Ciclos e Séries do PISA (2000 a 2025)</h2>
+      <p class="page-lead">Panorama organizado de todas as edições do Programme for International Student Assessment, evolução histórica do Brasil frente à média da OCDE, guia metodológico para pesquisadores e síntese agregada do estudo brasileiro sobre resiliência criativa.</p>
     </div>
 
-    <div class="manual-reader" id="manual-reader"></div>
-  </aside>
-
-  <!-- Coluna Direita (maior, em destaque): Consulta conversacional -->
-  <main class="chat-pane">
-    <div class="chat-scroll" id="chat-scroll">
-      <div class="empty-state" id="chat-welcome">
-        <p class="kicker">Documentação oficial · OCDE</p>
-        <h1>O que você precisa consultar no manual do PISA?</h1>
-        <p class="empty-desc">As respostas são redigidas exclusivamente a partir das páginas do documento carregado ao lado, sem acesso à internet. Cada afirmação traz a referência exata da passagem utilizada.</p>
-        <div class="starters" id="chips" aria-label="Sugestões de consulta"></div>
+    <!-- Linha do Tempo dos Ciclos -->
+    <section class="series-section">
+      <div class="section-head">
+        <h3>Linha do tempo das 9 edições</h3>
+        <span class="section-note">Clique em qualquer ciclo para inspecionar os destaques</span>
       </div>
+      <div class="timeline-pills" id="timeline-pills"></div>
+      <div class="cycle-detail-card" id="cycle-detail-card"></div>
+    </section>
 
-      <div id="log" aria-live="polite"></div>
+    <!-- Gráfico e Tabela Histórica -->
+    <section class="series-section">
+      <div class="section-head">
+        <h3>Evolução histórica: Brasil vs. Média OCDE (2000–2025)</h3>
+        <div class="segmented" id="subject-switch" role="group" aria-label="Selecionar disciplina">
+          <button class="seg active" data-subject="math" type="button">Matemática</button>
+          <button class="seg" data-subject="reading" type="button">Leitura</button>
+          <button class="seg" data-subject="science" type="button">Ciências</button>
+        </div>
+      </div>
+      <div class="chart-card">
+        <div id="history-chart" class="history-chart"></div>
+        <p class="chart-caption">Fonte: Relatórios oficiais do INEP (2012, 2015, 2018, 2022) e resultados da OCDE (PISA 2025, divulgados em set/2026). Em 2000, Matemática e Ciências não tinham média OCDE comparável à escala posterior.</p>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="history-table">
+          <thead>
+            <tr>
+              <th>Ciclo</th>
+              <th>Domínio principal</th>
+              <th>Leitura (BR / OCDE)</th>
+              <th>Matemática (BR / OCDE)</th>
+              <th>Ciências (BR / OCDE)</th>
+              <th>Nota metodológica</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Guia Metodológico -->
+    <section class="series-section">
+      <div class="section-head">
+        <h3>Guia metodológico para pesquisadores</h3>
+        <span class="section-note">Conceitos essenciais para analisar microdados do PISA sem viés</span>
+      </div>
+      <div class="card-grid" id="methodology-grid"></div>
+    </section>
+
+    <!-- Resiliência Criativa (LGPD-safe) -->
+    <section class="series-section">
+      <div class="section-head">
+        <h3>Resiliência criativa no PISA 2022 (6 países)</h3>
+        <span class="section-note">Apenas estatísticas agregadas, em conformidade com a LGPD (Artigo 1, PPGIA/UFRPE)</span>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table" id="resilience-table">
+          <thead>
+            <tr>
+              <th>País</th>
+              <th>N total válido</th>
+              <th>Vulneráveis (Q1 ESCS)</th>
+              <th>Escolas</th>
+              <th>Q1 ESCS</th>
+              <th>Q3 Criat.</th>
+              <th>Resiliência Def. A</th>
+              <th>Nível 3 OCDE</th>
+              <th>Nível 4 OCDE</th>
+              <th>ROC-AUC local</th>
+            </tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+</section>
+
+<!-- ==================== ABA 3: BIBLIOTECA PDF ==================== -->
+<section class="view" id="view-library" role="tabpanel" aria-labelledby="tab-btn-library">
+  <div class="page-container">
+    <div class="page-header">
+      <p class="eyebrow">Acervo Oficial Verificado</p>
+      <h2>Biblioteca de Manuais e Relatórios PDF</h2>
+      <p class="page-lead">Todos os documentos oficiais da OCDE e do INEP indexados nesta plataforma, com contagem exata de páginas, hash de integridade SHA-256 e acesso direto às fontes originais.</p>
     </div>
 
-    <div class="composer-shell">
-      <form id="form" class="composer">
-        <textarea id="q" rows="1" placeholder="Escreva sua pergunta sobre o PISA…" required></textarea>
-        <button id="send" type="submit" aria-label="Enviar pergunta">
-          <span>Perguntar</span>
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <line x1="5" y1="12" x2="19" y2="12"></line>
-            <polyline points="12 5 19 12 12 19"></polyline>
-          </svg>
-        </button>
+    <div class="library-toolbar">
+      <input id="lib-search" type="search" placeholder="Buscar por título, organização (OCDE/INEP) ou domínio..." aria-label="Buscar documentos">
+      <select id="lib-cycle" aria-label="Filtrar biblioteca por ciclo">
+        <option value="">Todos os ciclos</option>
+        <option value="2000-2025">2000–2025 (Série Histórica)</option>
+        <option value="2025">2025</option>
+        <option value="2022">2022</option>
+        <option value="2018">2018</option>
+        <option value="2015">2015</option>
+        <option value="2012">2012</option>
+      </select>
+    </div>
+
+    <div class="card-grid library-grid" id="library-grid"></div>
+  </div>
+</section>
+
+<!-- ==================== MODAL: CONFIGURAR IA (BYOK) ==================== -->
+<dialog id="ai-modal" class="modal">
+  <div class="modal-box">
+    <header class="modal-head">
+      <div>
+        <p class="kicker">Inteligência Artificial (Opcional)</p>
+        <h3>Configurar síntese com Gemini</h3>
+      </div>
+      <button class="close-btn" data-close="ai-modal" type="button" aria-label="Fechar">✕</button>
+    </header>
+    <div class="modal-body">
+      <p>No GitHub Pages, o modo <strong>Documental</strong> funciona na hora sem nenhuma chave. Se você quiser respostas sintetizadas em tempo real com <code>gemini-2.5-flash</code> sobre as passagens recuperadas, informe abaixo sua chave gratuita do Google AI Studio.</p>
+      <p class="privacy-note">Sua chave fica salva exclusivamente no <code>localStorage</code> do seu navegador e nunca é enviada ao repositório ou a terceiros.</p>
+      <form id="ai-key-form">
+        <label class="field-label" for="api-key-input">Chave da API Gemini</label>
+        <input id="api-key-input" type="password" placeholder="AIza..." autocomplete="off">
+        <div class="modal-actions">
+          <button id="save-api-key" class="btn-primary" type="submit">Salvar e ativar IA</button>
+          <button id="clear-api-key" class="ghost-btn" type="button">Remover chave</button>
+        </div>
       </form>
-      <div class="composer-foot">
-        <span id="stats">Carregando índice…</span>
-        <span>Clique nas referências <code>[Cxx]</code> para ler o parágrafo no original.</span>
-      </div>
+      <p id="ai-modal-status" class="modal-feedback"></p>
+      <hr style="border:0;border-top:1px solid var(--line);margin:16px 0;">
+      <label style="display:flex;align-items:flex-start;gap:9px;cursor:pointer;font-size:13px;color:var(--ink);">
+        <input id="browser-neural-toggle" type="checkbox" style="margin-top:3px;">
+        <span><strong>Ativar busca semântica neural no navegador</strong> (WebAssembly offline, ~115 MB no 1º uso). No GitHub Pages, a busca lexical bilíngue MiniSearch já funciona de forma instantânea; esta opção habilita também o motor vetorial denso <code>MiniLM-L12 Int8</code> direto no navegador sem servidor.</span>
+      </label>
+      <p id="neural-toggle-status" class="modal-feedback" style="color:var(--blue);"></p>
     </div>
-  </main>
-</div>
+  </div>
+</dialog>
 
-<!-- Folha flutuante: Sobre a pesquisa, autor, PPGIA e disciplina -->
+<!-- ==================== MODAL: SOBRE ==================== -->
 <dialog id="about-modal" class="modal">
   <div class="modal-box">
     <header class="modal-head">
       <div>
         <p class="kicker">PPGIA · UFRPE</p>
-        <h3>Sobre este projeto</h3>
+        <h3>Sobre o Chat PISA-RAG</h3>
       </div>
-      <button id="close-about" class="close-btn" type="button" aria-label="Fechar">✕</button>
+      <button class="close-btn" data-close="about-modal" type="button" aria-label="Fechar">✕</button>
     </header>
-
-    <div class="about-body">
-      <p>Este ambiente foi desenvolvido para apoiar a leitura e a verificação de conceitos nos documentos técnicos do <strong>PISA (OCDE)</strong> que fundamentam minha dissertação de mestrado sobre pensamento criativo e resiliência educacional no Brasil.</p>
-
+    <div class="modal-body">
+      <p>Plataforma acadêmica de código aberto que reúne o panorama histórico do PISA (2000 a 2025), um guia metodológico e um sistema de Recuperação Aumentada por Geração (RAG) com referências verificáveis aos documentos oficiais da OCDE e do INEP.</p>
       <dl class="meta-list">
         <div>
-          <dt>Autor</dt>
-          <dd><strong>José Edson Sebastião</strong><br>Mestrando em Informática Aplicada · <a href="mailto:joseedson.sebastiao@ufrpe.br">joseedson.sebastiao@ufrpe.br</a></dd>
+          <dt>Autor e orientação</dt>
+          <dd><strong>José Edson Amorim Sebastião</strong> · Orientador: <strong>Prof. Dr. Rodrigo Lins Rodrigues</strong><br>Programa de Pós-Graduação em Informática Aplicada (PPGIA / UFRPE)</dd>
         </div>
         <div>
-          <dt>Programa e disciplina</dt>
-          <dd><strong>PPGIA — Universidade Federal Rural de Pernambuco</strong><br>Mineração de Texto (2026.2) · Prof. Dr. Rafael Ferreira Leite de Mello</dd>
+          <dt>Arquitetura</dt>
+          <dd>Busca híbrida combinando índice lexical bilíngue (MiniSearch + glossário técnico PT/EN), roteamento automático por ciclo e embeddings multilíngues compactos (<code>paraphrase-multilingual-MiniLM-L12-v2</code>, 384d Int8).</dd>
         </div>
         <div>
-          <dt>Método (RAG híbrido)</dt>
-          <dd>Os PDFs da pasta <code>data/</code> são segmentados por página e indexados com embeddings <code>gemini-embedding-001</code> (768d). A busca combina similaridade de cosseno e BM25 por <em>Reciprocal Rank Fusion</em>, restringindo a geração apenas aos trechos recuperados.</dd>
+          <dt>Código aberto e direitos</dt>
+          <dd>Código sob licença MIT em <a href="https://github.com/joseedsonamorim/Chat-PISA-RAG" target="_blank" rel="noopener">github.com/joseedsonamorim/Chat-PISA-RAG</a>. Os relatórios oficiais permanecem sob direitos autorais da OCDE e do INEP/MEC, citados para fins de pesquisa e ensino.</dd>
         </div>
       </dl>
-
-      <p class="about-foot">© 2026 José Edson Sebastião. Código sob licença <a href="https://github.com/joseedsonamorim/Chat-PISA-RAG/blob/main/LICENSE" target="_blank" rel="noopener">MIT</a>. O texto dos relatórios pertence à OCDE e é reproduzido aqui exclusivamente para fins de pesquisa acadêmica.</p>
     </div>
   </div>
 </dialog>
 
+<script src="vendor/minisearch.min.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

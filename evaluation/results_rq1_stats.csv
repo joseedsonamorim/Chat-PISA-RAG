@@ -1,0 +1,7 @@
+a,b,metric,mean_a,mean_b,delta,ci_lo,ci_hi,p_raw,p_holm
+Hybrid_RRF_Ciclo,BM25_Puro,ndcg,0.3682,0.3073,0.0609,-0.009,0.1327,0.104147,0.37397
+Hybrid_RRF_Ciclo,BM25_Bilingue_Ciclo,ndcg,0.3682,0.3593,0.0089,-0.0449,0.0662,0.819863,0.819863
+Hybrid_RRF_Ciclo,Dense_MiniLM_384,ndcg,0.3682,0.2651,0.1031,0.0403,0.172,0.006639,0.039832
+Hybrid_RRF_Ciclo,BM25_Puro,mrr,0.5969,0.4913,0.1056,-0.0097,0.215,0.093492,0.37397
+Hybrid_RRF_Ciclo,BM25_Bilingue_Ciclo,mrr,0.5969,0.5285,0.0684,-0.0153,0.1514,0.147661,0.37397
+Hybrid_RRF_Ciclo,Dense_MiniLM_384,mrr,0.5969,0.4622,0.1347,0.0153,0.2594,0.041213,0.206066
