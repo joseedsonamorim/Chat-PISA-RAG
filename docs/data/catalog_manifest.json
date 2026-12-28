@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26T01:10:04Z",
+  "updated_at": "2026-12-28T15:42:38Z",
   "embed_provider": "local",
   "embed_model": "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
   "embed_dim": 384,
